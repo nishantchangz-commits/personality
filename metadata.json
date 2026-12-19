@@ -1,0 +1,6 @@
+{
+  "name": "Circle Persona",
+  "description": "Interactive nested 100-to-1 age and percentage personality circles with India's top 8 ideal factors, social ID permission grading (A/B/C), and quick ban-removal alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

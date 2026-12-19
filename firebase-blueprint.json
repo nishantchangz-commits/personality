@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal personality card and profile settings owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the authenticated user owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name shown on the personal card."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "City in India or elsewhere."
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "State or region."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Current age ring between 1 and 100."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short personal note."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Google account avatar URL."
+        },
+        "socialAccessAllowed": {
+          "type": "boolean",
+          "description": "Explicit user consent toggle for social ID grading."
+        },
+        "factors": {
+          "type": "object",
+          "description": "Top 8 ideal personality factor percentages (1 to 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "city",
+        "state",
+        "age",
+        "bio",
+        "photoURL",
+        "socialAccessAllowed",
+        "factors",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing email and optional phone number for the profile owner only.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "email", "phone", "updatedAt"]
+    },
+    "UserSocialSite": {
+      "title": "UserSocialSite",
+      "description": "Saved social network or website selection and A/B/C grade belonging to a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "categoryLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["A", "B", "C"]
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer",
+          "description": "1 to 100 for Grade A or B; null for Grade C."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "domain",
+        "categoryLabel",
+        "grade",
+        "connected",
+        "handle",
+        "rating",
+        "updatedAt"
+      ]
+    },
+    "UserRelation": {
+      "title": "UserRelation",
+      "description": "Connection status (connected, blocked, or banned) managed by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "blocked", "banned"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "targetId", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-only personal personality profile document."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "UserPrivateInfo" },
+      "description": "Owner-only isolated PII document (email, phone)."
+    },
+    "/users/{userId}/sites/{siteId}": {
+      "schema": { "$ref": "UserSocialSite" },
+      "description": "Owner-only social network selections and A/B/C site grades."
+    },
+    "/users/{userId}/relations/{targetId}": {
+      "schema": { "$ref": "UserRelation" },
+      "description": "Owner-only block and ban statuses for people cards."
+    }
+  }
+}
